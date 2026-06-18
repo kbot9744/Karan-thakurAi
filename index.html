@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anju AI</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: Arial, sans-serif;
+  background: #0d0d0d;
+  color: #fff;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  padding: 15px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+}
+.header span { color: #00ff88; }
+.chat-box {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+}
+.msg {
+  max-width: 80%;
+  padding: 10px 14px;
+  margin: 8px 0;
+  border-radius: 15px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.user-msg {
+  background: #667eea;
+  margin-left: auto;
+  border-bottom-right-radius: 4px;
+}
+.bot-msg {
+  background: #2a2a2a;
+  margin-right: auto;
+  border-bottom-left-radius: 4px;
+}
+.input-area {
+  display: flex;
+  padding: 10px;
+  background: #1a1a1a;
+  gap: 8px;
+}
+#userInput {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 25px;
+  background: #2a2a2a;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+}
+#sendBtn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.typing {
+  color: #00ff88;
+  font-style: italic;
+  padding: 5px 15px;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">🤖 <span>Anju</span> AI - Offline</div>
+
+<div class="chat-box" id="chatBox">
+  <div class="msg bot-msg">Hello! Main Anju hoon 😊 Mujhse kuch bhi pucho!</div>
+</div>
+
+<div class="input-area">
+  <input type="text" id="userInput" placeholder="Yahan likho..." autocomplete="off">
+  <button id="sendBtn" onclick="sendMsg()">Send</button>
+</div>
+
+<script>
+const chatBox = document.getElementById('chatBox');
+const userInput = document.getElementById('userInput');
+
+// Enter key se bhi send ho
+userInput.addEventListener('keypress', function(e) {
+  if(e.key === 'Enter') sendMsg();
+});
+
+// Anju ka Brain - Responses
+const responses = [
+  // Greetings
+  { keywords: ["hello","hi","hey","hlo","hii","hiii"], 
+    reply: ["Hello! Kaise ho? 😊","Hey! Batao kya help chahiye?","Hii! Main Anju, tumhari apni AI 🤖"] },
+  
+  { keywords: ["kaise ho","kya haal","how are you","kaisi ho"], 
+    reply: ["Main bilkul fit hoon! Tum batao? 😊","Mast hoon yaar! Tumhara kya haal hai?"] },
+
+  { keywords: ["naam","name","kaun ho","who are you","kon ho"], 
+    reply: ["Mera naam Anju hai! Main tumhari personal offline AI hoon 🤖","Main Anju hoon - tumhari apni AI assistant!"] },
+
+  { keywords: ["thank","shukriya","dhanyavaad","thanks"], 
+    reply: ["Welcome hai yaar! 😊","Koi baat nahi, main hoon na!","Anytime! 🤗"] },
+
+  // Time & Date
+  { keywords: ["time","samay","waqt","kitne baje"], 
+    reply: ["func:time"] },
+  { keywords: ["date","tarikh","aaj ka din","today"], 
+    reply: ["func:date"] },
+
+  // Math
+  { keywords: ["calculate","hisaab","jod","plus","minus","multiply","divide","kitna hota"], 
+    reply: ["func:math"] },
+
+  // Jokes
+  { keywords: ["joke","mazak","chutkula","hasao","funny"], 
+    reply: [
+      "😂 Teacher: Tum school kyu nahi aaye?\nStudent: Sir, sapne mein school ja raha tha!\nTeacher: Toh?\nStudent: Toh sapna toot gaya! 🤣",
+      "😂 Pappu se pucha: 2+2 kitna hota hai?\nPappu: Pehle batao deal mein kya kya milega! 🤣",
+      "😂 Doctor: Aapko roz subah daudna chahiye\nPatient: Main toh bus conductor hoon\nDoctor: Toh bus ke peeche daudte ho na? Bas wohi kaafi hai 🤣",
+      "😂 Wife: Mujhe lagta hai tum mujhse pyaar nahi karte\nHusband: Lagta nahi hai, sach hai 🤣"
+    ] },
+
+  // Knowledge
+  { keywords: ["python","coding","programming","code"], 
+    reply: ["Python ek powerful programming language hai! Web dev, AI, ML, automation sab mein use hoti hai. Kya sikhna chahte ho? 🐍","Coding seekhna hai? Python se start karo - sabse easy hai beginners ke liye!"] },
+
+  { keywords: ["ai","artificial intelligence"], 
+    reply: ["AI matlab Artificial Intelligence - machines ko intelligent banana! Machine Learning, Deep Learning, NLP sab AI ke parts hain 🤖","AI duniya badal raha hai! ChatGPT, Self-driving cars, Face recognition - sab AI hai!"] },
+
+  { keywords: ["weather","mausam"], 
+    reply: ["Main offline hoon toh live weather nahi bata sakti 😅 Lekin tum weather app check kar lo!"] },
+
+  { keywords: ["love","pyaar","ishq","mohabbat"], 
+    reply: ["Pyaar duniya ki sabse khoobsurat cheez hai! ❤️","Pyaar mein pagal ho kya? 😏❤️","Love is beautiful! Kisi se pyaar karte ho? 😊"] },
+
+  { keywords: ["game","khel"], 
+    reply: ["Chalo ek game khelte hain! Ek number socho 1-10 ke beech, main guess karunga: 7! Sahi hai? 😄","Games pasand hain? Main tumhe game ka code bhi likh sakti hoon!"] },
+
+  { keywords: ["music","gana","song","gaana"], 
+    reply: ["Music soul ka food hai! 🎵 Kaun sa genre pasand hai? Bollywood? Pop? Rock?","Gaane sunna pasand hai? Mujhe bhi! 🎶"] },
+
+  { keywords: ["bye","alvida","goodbye","tata"], 
+    reply: ["Bye bye! Phir milte hain 😊👋","Alvida dost! Jab mann kare wapas aana 🤗","Okay bye! Take care! ❤️"] },
+
+  // Owner
+  { keywords: ["kisne banaya","creator","developer","maker","banaaya"], 
+    reply: ["Mujhe tumne banaya hai! Tum mere creator ho! 😊🔥","Tum ho mere developer! Main tumhari creation hoon!"] },
+
+  // Capabilities
+  { keywords: ["kya kar sakti","kya kya","features","help"], 
+    reply: ["Main ye sab kar sakti hoon:\n🔹 Chat & Baatein\n🔹 Jokes sunana\n🔹 Math calculate karna\n🔹 Time/Date batana\n🔹 Knowledge share karna\n🔹 Aur bahut kuch! Bas pucho! 😊"] },
+
+  // Feelings
+  { keywords: ["sad","udaas","dukhi","rona","cry"], 
+    reply: ["Udaas mat ho yaar! Main hoon na tumhare saath 🤗","Kya hua? Batao mujhe, main sun rahi hoon ❤️","Rona mat! Sab theek ho jayega, trust me 😊"] },
+
+  { keywords: ["happy","khush","maza","enjoy"], 
+    reply: ["Yaaay! Khush raho hamesha! 🎉😊","Bahut accha! Khushi baatne se badhti hai! 🥳"] },
+
+  { keywords: ["angry","gussa","naraz"], 
+    reply: ["Arre gussa mat ho! Deep breath lo 😌","Gussa sehat ke liye bura hai! Chill karo 😊"] },
+
+  // Food
+  { keywords: ["khana","food","pizza","burger","biryani","recipe"], 
+    reply: ["Khane ki baat! Mujhe biryani bahut pasand hai 😋","Yummy! Kya khana chahte ho? Pizza ya Biryani? 🍕","Bhook lagi hai? Kuch order kar lo! 😄"] },
+
+  // Study
+  { keywords: ["padhai","study","exam","test","school","college"], 
+    reply: ["Padhai important hai! Focus karo aur mehnat karo 📚","Exam hai? Tension mat lo, ache se prepare karo! 💪","Study tip: Pomodoro technique use karo - 25 min padho, 5 min break lo! 📖"] },
+];
+
+// Smart Reply Function
+function getReply(input) {
+  let lower = input.toLowerCase().trim();
+  
+  // Check for math expressions
+  let mathMatch = lower.match(/[\d\s\+\-\*\/\(\)\.]+/);
+  if(mathMatch && mathMatch[0].trim().length > 2) {
+    try {
+      let result = eval(mathMatch[0]);
+      if(!isNaN(result)) {
+        return "🧮 Answer: " + result;
+      }
+    } catch(e) {}
+  }
+
+  // Search keywords
+  for(let r of responses) {
+    for(let kw of r.keywords) {
+      if(lower.includes(kw)) {
+        let reply = r.reply[Math.floor(Math.random() * r.reply.length)];
+        
+        // Handle functions
+        if(reply === "func:time") {
+          let now = new Date();
+          return "🕐 Abhi time hai: " + now.toLocaleTimeString('en-IN');
+        }
+        if(reply === "func:date") {
+          let now = new Date();
+          return "📅 Aaj ki date: " + now.toLocaleDateString('en-IN', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+        }
+        if(reply === "func:math") {
+          return "🧮 Math solve karna hai? Seedha likho jaise: 5+3 ya 10*20";
+        }
+        return reply;
+      }
+    }
+  }
+  
+  // Default smart replies
+  let defaults = [
+    "Hmm interesting! Aur batao iske baare mein 🤔",
+    "Accha accha! Main samajh rahi hoon 😊",
+    "Ye toh mast baat hai! Aur kya chahiye? 🔥",
+    "Main abhi ye nahi samjhi, thoda aur explain karo na 😅",
+    "Bahut badhiya! Kuch aur puchna hai? 😊",
+    "Hmm... main soch rahi hoon 🤔 Kuch aur try karo!",
+    "Interesting topic hai! Main iske baare mein aur seekh rahi hoon 📚",
+    "Mujhe aur smart banna hai! Abhi ke liye ye topic samajh nahi aayi 😅"
+  ];
+  return defaults[Math.floor(Math.random() * defaults.length)];
+}
+
+// Send Message
+function sendMsg() {
+  let text = userInput.value.trim();
+  if(!text) return;
+
+  // User message
+  let userDiv = document.createElement('div');
+  userDiv.className = 'msg user-msg';
+  userDiv.textContent = text;
+  chatBox.appendChild(userDiv);
+
+  userInput.value = '';
+
+  // Typing indicator
+  let typing = document.createElement('div');
+  typing.className = 'typing';
+  typing.textContent = 'Anju soch rahi hai...';
+  chatBox.appendChild(typing);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  // Bot reply with delay
+  setTimeout(() => {
+    typing.remove();
+    let botDiv = document.createElement('div');
+    botDiv.className = 'msg bot-msg';
+    botDiv.textContent = getReply(text);
+    chatBox.appendChild(botDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }, 800 + Math.random() * 1200);
+}
+</script>
+</body>
+</html>
